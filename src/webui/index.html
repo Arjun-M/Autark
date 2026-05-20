@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Autark</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0a0a0f; color: #e0e0e0; min-height: 100vh; }
+    .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid #2a2a3a; margin-bottom: 20px; }
+    .header h1 { font-size: 24px; color: #7c3aed; }
+    .status { font-size: 12px; color: #888; }
+    .status.connected { color: #22c55e; }
+    .chat { display: flex; flex-direction: column; gap: 12px; height: calc(100vh - 120px); }
+    .messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 10px 0; }
+    .message { padding: 12px 16px; border-radius: 12px; max-width: 80%; }
+    .message.user { background: #7c3aed; color: white; align-self: flex-end; }
+    .message.assistant { background: #1a1a2e; align-self: flex-start; white-space: pre-wrap; }
+    .message.error { background: #450a0a; border: 1px solid #f87171; }
+    .input-area { display: flex; gap: 10px; padding: 20px 0; border-top: 1px solid #2a2a3a; }
+    .input-area input { flex: 1; padding: 12px 16px; border: 1px solid #2a2a3a; border-radius: 8px; background: #1a1a2e; color: white; font-size: 14px; }
+    .input-area input:focus { outline: none; border-color: #7c3aed; }
+    .input-area button { padding: 12px 24px; background: #7c3aed; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .input-area button:hover { background: #6d28d9; }
+    .input-area button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .typing { color: #888; font-style: italic; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🐈 Autark</h1>
+      <div class="status" id="status">Connecting...</div>
+    </div>
+    <div class="chat">
+      <div class="messages" id="messages"></div>
+      <div class="input-area">
+        <input type="text" id="input" placeholder="Ask Autark anything..." autocomplete="off">
+        <button id="send">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const messages = document.getElementById('messages');
+    const input = document.getElementById('input');
+    const send = document.getElementById('send');
+    const status = document.getElementById('status');
+
+    let ws;
+    let authenticated = false;
+    let sessionId = 'web_' + Math.random().toString(36).substr(2, 9);
+
+    function connect() {
+      ws = new WebSocket(`ws://${location.host}?session=${sessionId}`);
+      
+      ws.onopen = () => status.textContent = 'Connected';
+      ws.onclose = () => { status.textContent = 'Disconnected'; setTimeout(connect, 2000); };
+      ws.onerror = () => status.textContent = 'Error';
+
+      ws.onmessage = (e) => {
+        const msg = JSON.parse(e.data);
+        if (msg.type === 'auth_ok') authenticated = true;
+        if (msg.type === 'message' && msg.content) {
+          addMessage('assistant', msg.content);
+        }
+      };
+
+      setTimeout(() => {
+        if (ws.readyState === WebSocket.OPEN && !authenticated) {
+          const secret = localStorage.getItem('autark_key');
+          if (secret) ws.send(JSON.stringify({ type: 'auth', key: secret }));
+        }
+      }, 500);
+    }
+
+    function addMessage(role, content) {
+      const div = document.createElement('div');
+      div.className = `message ${role}`;
+      div.textContent = content;
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function sendMessage() {
+      const text = input.value.trim();
+      if (!text) return;
+      
+      addMessage('user', text);
+      input.value = '';
+      
+      if (authenticated) {
+        ws.send(JSON.stringify({ type: 'message', content: text }));
+      } else {
+        addMessage('error', 'Not authenticated. Please provide a key.');
+      }
+    }
+
+    send.onclick = sendMessage;
+    input.onkeydown = (e) => { if (e.key === 'Enter') sendMessage(); };
+    
+    connect();
+  </script>
+</body>
+</html>
