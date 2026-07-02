@@ -1,0 +1,113 @@
+:root {
+  --bg: #0a0d1a;
+  --bg-deep: #060810;
+  --panel: #0f1322;
+  --hairline: #222a40;
+  --hairline-soft: #1a2035;
+  --ink: #d0d6e8;
+  --ink-bright: #eef1fb;
+  --ink-dim: #8892a8;
+  --ink-faint: #6a7490;
+  --accent: #9089ff;
+  --accent-soft: #7a75d8;
+  --accent-glow: #b9b3ff;
+  --good: #7ee0b8;
+  --warn: #e0b873;
+  --bad: #f07a7a;
+
+  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace;
+  --font-label: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, monospace;
+  --tracking-wide: 0.18em;
+  --tracking-mid: 0.08em;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-mono);
+  font-size: 21px;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+}
+
+[data-theme="light"] {
+  --bg: #eef1f5;
+  --bg-deep: #e0e4ec;
+  --panel: #f5f7fa;
+  --hairline: #c8ced8;
+  --hairline-soft: #d4dae2;
+  --ink: #1a1e2a;
+  --ink-bright: #0a0e1a;
+  --ink-dim: #4a5268;
+  --ink-faint: #78809a;
+  --accent: #6058c0;
+  --accent-soft: #7a72d0;
+  --accent-glow: #9089ff;
+  --good: #2a9d6e;
+  --warn: #b87830;
+  --bad: #c04040;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink-bright);
+}
+
+button {
+  font-family: inherit;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+a { color: inherit; text-decoration: none; }
+code { font-family: var(--font-mono); background: var(--bg-deep); padding: 1px 4px; border: 1px solid var(--hairline-soft); font-size: 0.9em; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--hairline); border-radius: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+:focus-visible {
+  outline: 1px solid var(--accent-glow);
+  outline-offset: 2px;
+}
+
+input, textarea, select {
+  font-family: var(--font-mono);
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  color: var(--ink);
+  padding: 8px 12px;
+  font-size: 18px;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--accent-soft);
+}
+
+select {
+  cursor: pointer;
+}
